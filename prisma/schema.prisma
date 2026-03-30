@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id         String     @id @default(cuid())
+  name       String
+  email      String     @unique
+  company    String?
+  role       String?
+  linkedin   String?
+  notes      String?
+  stage      Stage      @default(NEW)
+  sheetRowId String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  emails     EmailLog[]
+  interviews Interview[]
+}
+
+model EmailLog {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  subject    String
+  body       String
+  sentAt     DateTime @default(now())
+  gmailId    String?
+}
+
+model Interview {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  scheduledAt  DateTime
+  calEventId   String?
+  meetLink     String?
+  notes        String?
+  createdAt    DateTime @default(now())
+}
+
+model Settings {
+  id             String  @id @default("singleton")
+  emailsPerDay   Int     @default(10)
+  sheetUrl       String?
+  calendarId     String?
+  emailSignature String?
+  emailTemplate  String?
+  interviewDurationMins Int @default(30)
+}
+
+enum Stage {
+  NEW
+  EMAIL_SENT
+  REPLIED
+  SCHEDULED
+  INTERVIEWED
+}
